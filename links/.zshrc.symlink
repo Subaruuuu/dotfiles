@@ -39,6 +39,10 @@ fi
 
 # golang (gvm)
 [ -s "$HOME/.gvm/scripts/gvm" ] && source "$HOME/.gvm/scripts/gvm"
+# gvm 會把 cd 換成自己的函式。Claude Code 的 shell snapshot 會丟掉它依賴的
+# _encode / _decode 等函式和變數，結果每次 cd 都噴 command not found。
+# 所以非互動 shell 或 Claude Code 底下拿掉 override，go 版本維持 gvm 的 default。
+[[ -o interactive && -z "$CLAUDECODE" ]] || unset -f cd 2>/dev/null
 
 # fzf key bindings / fuzzy completion
 command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"

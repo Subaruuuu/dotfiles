@@ -275,6 +275,10 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ 有裝 zsh-syntax-highlighting
   ✓ 外掛清單和 .zshrc 裡的 plugins=() 一致
 
+8b. .zshrc 的 gvm cd override
+  ✓ Claude Code 底下 cd 是 builtin（gvm 的 override 被拿掉）
+  ✓ 一般互動 shell 保留 gvm 的 cd override
+
 9. node.sh 設定
   ✓ NODE_VERSIONS 有 14.19.3 和 22.14.0
   ✓ NODE_DEFAULT 是 22.14.0
@@ -286,7 +290,7 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ 真 HOME 的 .zshrc 不是指向這個 repo
 
 總結
-  通過 86 項，全部通過
+  通過 88 項，全部通過
 ```
 
 ## 維護
