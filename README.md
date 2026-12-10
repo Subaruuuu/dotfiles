@@ -12,6 +12,8 @@
 
 ## 用法
 
+如果新電腦上已經裝好 Claude Code，可以直接跟它說「照 https://github.com/Subaruuuu/dotfiles 的 AGENTS.md 還原我的開發環境」。它會一步一步跑，需要密碼的步驟會交給你自己執行。以下是手動的做法。
+
 在一台全新的 mac 上：
 
 ```sh
@@ -50,7 +52,7 @@ git config --global user.email "you@example.com"
 | --- | --- | --- |
 | `brew` | `scripts/brew.sh` | Xcode CLT → Homebrew → `brew bundle`（formula / cask / VS Code 擴充） |
 | `zsh` | `scripts/zsh.sh` | 確認預設 shell 是 zsh、安裝 oh-my-zsh 與 autosuggestions / syntax-highlighting |
-| `symlink` | `scripts/symlink.sh` | 把 `links/`、`config/` 和三個編輯器的 `settings.json` 連到家目錄 |
+| `symlink` | `scripts/symlink.sh` | 把 `links/`、`config/`、三個編輯器的 `settings.json` 和 Ghostty 設定連到家目錄 |
 | `node` | `scripts/node.sh` | 用 nvm 裝 node 14.19.3 與 22.14.0（default 是 22.14.0），安裝全域 npm 套件 |
 | `nvim` | `scripts/nvim.sh` | clone [nvim-config](https://github.com/Subaruuuu/nvim-config) 到 `~/.config/nvim` |
 | `editors` | `scripts/editors.sh` | 裝 Antigravity IDE 的擴充套件（VS Code 的走 Brewfile） |
@@ -63,7 +65,9 @@ git config --global user.email "you@example.com"
 ```
 .
 ├── install.sh          # 入口
+├── AGENTS.md           # 給 AI agent 的還原步驟、規則與踩過的坑
 ├── Brewfile            # brew bundle dump 的產物
+├── Brewfile.exclude    # dump 時要濾掉的套件（本機有、但刻意不放進 Brewfile）
 ├── links/              # .foo.symlink -> ~/.foo
 │   ├── .zshrc.symlink
 │   ├── .zprofile.symlink
@@ -75,6 +79,7 @@ git config --global user.email "you@example.com"
 ├── scripts/
 │   ├── test.sh                  # 沙箱測試
 │   ├── lib/lint.py              # shell script 地雷掃描
+│   ├── lib/brewfile_filter.py   # dump 時濾掉 npm 與 Brewfile.exclude 的項目
 │   └── lib/vscode_profile.py    # 產 .code-profile / 查 profile 目錄
 ├── iterm2/
 │   └── com.googlecode.iterm2.plist
@@ -92,8 +97,10 @@ git config --global user.email "you@example.com"
 ├── antigravity/
 │   ├── settings.json   # -> ~/Library/Application Support/Antigravity IDE/User/settings.json
 │   └── extensions.txt  # agy-ide --install-extension 用
-└── zed/
-    └── settings.json   # -> ~/.config/zed/settings.json
+├── zed/
+│   └── settings.json   # -> ~/.config/zed/settings.json
+└── ghostty/
+    └── config.ghostty  # -> ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty
 ```
 
 ## 編輯器
@@ -131,6 +138,12 @@ Error: Invalid Brewfile: unknown options([:profile]) for vscode
 還原時 `.code-profile` 只是給你手動 import 用的備份；`install.sh` 走的是擴充用 CLI 裝、`settings.json` 直接複製進 profile 目錄。profile 目錄的 id 是每台機器隨機產的，所以要先裝擴充（順手把 profile 建出來）才查得到目錄。**VS Code 開著的時候 `editors.sh` 不會寫 `settings.json`**，記憶體裡那份會蓋回去。
 
 Zed 只存 `settings.json`，`~/.config/zed/` 底下的 `prompts/`（sqlite）跟 `conversations/` 是本機狀態，沒有納入。
+
+## Ghostty
+
+`ghostty/config.ghostty` 是 symlink，在 Ghostty 裡改設定就等於直接改 repo。
+
+Ghostty 在 macOS 會讀兩個位置：`~/.config/ghostty/` 和 `~/Library/Application Support/com.mitchellh.ghostty/`，後者優先。這裡連的是後者，所以不要在 `~/.config/ghostty/` 另外放一份，否則兩份會互相覆蓋，很難追。
 
 ## iTerm2
 
@@ -180,6 +193,7 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ bash -n zsh.sh
   ✓ zsh -n .zshrc.symlink
   ✓ zsh -n .zprofile.symlink
+  ✓ python 語法 brewfile_filter.py
   ✓ python 語法 iterm2_export.py
   ✓ python 語法 lint.py
   ✓ python 語法 vscode_profile.py
@@ -197,6 +211,8 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ iTerm2 plist 通過 plutil -lint
   ✓ iTerm2 plist 保留了 profile / 字型 / 內嵌顏色
   ✓ iTerm2 plist 不含每次都會變的 NoSync* key
+  ✓ brewfile_filter.py 會濾掉排除項目、npm 和它們的說明註解
+  ✓ Brewfile 不含 Brewfile.exclude 列的項目
   ✓ Brewfile 沒有 npm 項目
   ✓ Brewfile 有 brew/cask/vscode 項目
   ✓ vscode/profiles/node/node.code-profile 有 settings 和 extensions
@@ -226,6 +242,7 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ ~/.config/zed/settings.json 是 symlink
   ✓ ~/Library/Application Support/Code/User/settings.json 是 symlink
   ✓ ~/Library/Application Support/Antigravity IDE/User/settings.json 是 symlink
+  ✓ ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty 是 symlink
   ✓ 既有的 .zshrc 有被備份
   ✓ 備份內容沒被動過
   ✓ 連過去的 .zshrc 讀得到內容
@@ -258,6 +275,10 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ 有裝 zsh-syntax-highlighting
   ✓ 外掛清單和 .zshrc 裡的 plugins=() 一致
 
+8b. .zshrc 的 gvm cd override
+  ✓ Claude Code 底下 cd 是 builtin（gvm 的 override 被拿掉）
+  ✓ 一般互動 shell 保留 gvm 的 cd override
+
 9. node.sh 設定
   ✓ NODE_VERSIONS 有 14.19.3 和 22.14.0
   ✓ NODE_DEFAULT 是 22.14.0
@@ -269,7 +290,7 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
   ✓ 真 HOME 的 .zshrc 不是指向這個 repo
 
 總結
-  通過 82 項，全部通過
+  通過 88 項，全部通過
 ```
 
 ## 維護
@@ -282,7 +303,10 @@ zsh + [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh)，prompt 用 [starship](ht
 
 它會更新 `Brewfile`、`iterm2/com.googlecode.iterm2.plist`、`vscode/profiles/*/`（三個 profile 的 `settings.json` 和 `.code-profile`）和 `antigravity/extensions.txt`，跑完用 `git diff` 檢查。VS Code Default profile 的 `settings.json` 是 symlink，本來就同步。
 
-（`brew bundle dump` 會把 `npm "..."` 一起寫進去，`dump.sh` 會濾掉——node 由 nvm 管，全域套件寫在 `scripts/node.sh` 的 `NPM_PACKAGES`。）
+`brew bundle dump` 會把本機所有套件都寫進去，`dump.sh` 會濾掉兩類：
+
+- `npm "..."`：node 由 nvm 管，全域套件寫在 `scripts/node.sh` 的 `NPM_PACKAGES`
+- `Brewfile.exclude` 列的項目：本機裝著、但刻意不放進 Brewfile 的套件。以後想讓某個套件不要再被倒回來，加進這份清單就好
 
 ## 沒有納入版控的東西
 

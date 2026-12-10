@@ -193,6 +193,36 @@ check "Brewfile 有 brew/cask/vscode 項目" bash -c '
 	grep -q "^cask \"" "'"${DOTFILES}"'/Brewfile" &&
 	grep -q "^vscode \"" "'"${DOTFILES}"'/Brewfile"'
 
+# brew bundle dump 會把刻意拿掉的套件倒回來，dump.sh 要用 Brewfile.exclude 濾掉
+BREW_FILTER="${DOTFILES}/scripts/lib/brewfile_filter.py"
+
+check "brewfile_filter.py 會濾掉排除項目、npm 和它們的說明註解" bash -c '
+	exclude="'"${SANDBOX}"'/exclude.txt"
+	printf "%s\n" "# 註解" "brew node" "cask warp" "tap homebrew/services" > "${exclude}"
+	out="$(printf "%s\n" \
+		"tap \"homebrew/services\"" \
+		"brew \"git\"" \
+		"# Open-source, cross-platform JavaScript runtime environment" \
+		"brew \"node\"" \
+		"brew \"node@20\"" \
+		"# Rust-based terminal" \
+		"cask \"warp\"" \
+		"# Command-line fuzzy finder written in Go" \
+		"brew \"fzf\"" \
+		"npm \"pnpm\"" \
+		| python3 "'"${BREW_FILTER}"'" "${exclude}")"
+	expected="$(printf "%s\n" \
+		"brew \"git\"" \
+		"brew \"node@20\"" \
+		"# Command-line fuzzy finder written in Go" \
+		"brew \"fzf\"")"
+	test "${out}" = "${expected}"'
+
+check "Brewfile 不含 Brewfile.exclude 列的項目" bash -c '
+	test -s "'"${DOTFILES}"'/Brewfile.exclude" &&
+	test "$(python3 "'"${BREW_FILTER}"'" "'"${DOTFILES}"'/Brewfile.exclude" < "'"${DOTFILES}"'/Brewfile")" = \
+	     "$(cat "'"${DOTFILES}"'/Brewfile")"'
+
 # 匯出時漏勾選項的話，.code-profile 會只剩 name + globalState，import 出來是空的
 for prof in node/node go/Go python/python; do
 	check "vscode/profiles/${prof}.code-profile 有 settings 和 extensions" \
@@ -246,6 +276,7 @@ expected_links=(
 	".config/zed/settings.json"
 	"Library/Application Support/Code/User/settings.json"
 	"Library/Application Support/Antigravity IDE/User/settings.json"
+	"Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 )
 
 for rel in "${expected_links[@]}"; do
@@ -340,6 +371,21 @@ check "外掛清單和 .zshrc 裡的 plugins=() 一致" bash -c '
 	for p in zsh-autosuggestions zsh-syntax-highlighting; do
 		grep -q "$p" "'"${DOTFILES}"'/links/.zshrc.symlink" || exit 1
 	done'
+
+section "8b. .zshrc 的 gvm cd override"
+
+# gvm 會把 cd 換成自己的函式，在 Claude Code 的 shell snapshot 裡會壞掉，
+# 所以 Claude Code 底下（或非互動 shell）要拿掉；一般互動 shell 要保留
+GVM_HOME="${SANDBOX}/gvm-home"
+mkdir -p "${GVM_HOME}/.gvm/scripts"
+echo 'cd() { builtin cd "$@"; }' > "${GVM_HOME}/.gvm/scripts/gvm"
+
+cp "${DOTFILES}/links/.zshrc.symlink" "${GVM_HOME}/.zshrc_under_test"
+
+check "Claude Code 底下 cd 是 builtin（gvm 的 override 被拿掉）" \
+	bash -c "test \"\$(env -i HOME='${GVM_HOME}' PATH=/usr/bin:/bin CLAUDECODE=1 zsh -c 'source \"\$HOME/.zshrc_under_test\" >/dev/null 2>&1; whence -w cd')\" = 'cd: builtin'"
+check "一般互動 shell 保留 gvm 的 cd override" \
+	bash -c "test \"\$(env -i HOME='${GVM_HOME}' PATH=/usr/bin:/bin zsh -i -c 'source \"\$HOME/.zshrc_under_test\" >/dev/null 2>&1; whence -w cd' 2>/dev/null)\" = 'cd: function'"
 
 section "9. node.sh 設定"
 

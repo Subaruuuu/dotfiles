@@ -1,0 +1,21 @@
+# scripts/dump.sh 倒出 Brewfile 時要濾掉的項目：本機裝著，但刻意不放進 Brewfile
+# 格式：<tap|brew|cask|vscode> <名稱>，一行一個
+#
+# npm 全域套件一律濾掉，不必列在這裡（node 由 nvm 管理）
+
+# node 由 nvm 管
+brew node
+
+# 145a9db 精簡 Brewfile 時刻意拿掉
+tap homebrew/services
+brew pyenv
+brew pyenv-virtualenv
+cask aldente
+cask inkdrop
+cask mactex-no-gui
+cask tradingview
+cask upscayl
+cask warp
+
+# 臨時裝的工具
+brew yt-dlp

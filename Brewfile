@@ -2,6 +2,8 @@
 #
 # npm 全域套件刻意不寫在這裡（node 由 nvm 管理，見 scripts/node.sh）
 
+tap "alejandrobujan/tap"
+tap "mongodb/brew", trusted: true
 brew "git"
 brew "nvm"
 brew "uv"
@@ -36,7 +38,6 @@ brew "pandoc"
 brew "ripgrep"
 
 
-cask "alfred"
 cask "antigravity-ide"
 cask "appcleaner"
 cask "dbngin"
@@ -46,6 +47,7 @@ cask "font-fira-code-nerd-font"
 cask "font-hack-nerd-font"
 cask "font-noto-sans-mono-cjk-sc"
 cask "font-noto-serif-cjk-sc"
+cask "ghostty"
 cask "google-gemini"
 cask "hiddenbar"
 cask "iterm2"
@@ -80,6 +82,14 @@ cask "stats"
 cask "wallspace"
 # REST, GraphQL and gRPC client
 cask "yaak"
+# Open source IDE for exploring and testing APIs
+cask "bruno"
+# Control your tools with a few keystrokes
+cask "raycast"
+# Simple menu bar app to view and interact with reminders
+cask "reminders-menubar"
+# Hangs every screenshot on a line at the top of the screen
+cask "alejandrobujan/tap/tendedero", trusted: true
 
 
 vscode "akamud.vscode-theme-onedark"

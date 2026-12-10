@@ -17,8 +17,9 @@ dump_brewfile() {
 		echo '#'
 		echo '# npm 全域套件刻意不寫在這裡（node 由 nvm 管理，見 scripts/node.sh）'
 		echo
-		# node 由 nvm 管，brew bundle 裝 npm 套件會裝到錯的 node 上
-		grep -v '^npm "' "$tmp"
+		# 濾掉 npm 套件（node 由 nvm 管，brew bundle 會裝到錯的 node 上）
+		# 和 Brewfile.exclude 列的項目（本機裝著、但刻意不放進 Brewfile）
+		python3 "$DOTFILES/scripts/lib/brewfile_filter.py" "$DOTFILES/Brewfile.exclude" < "$tmp"
 	} > "$DOTFILES/Brewfile"
 
 	rm -f "$tmp"

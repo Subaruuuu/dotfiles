@@ -44,18 +44,22 @@ link_config_files() {
 	done < <(find "$DOTFILES/config" -type f -not -name '.DS_Store')
 }
 
-# 編輯器的設定檔路徑各自不同，用一張表列出來
+# 編輯器 / 終端機的設定檔路徑各自不同，用一張表列出來
 # 格式：<repo 內的相對路徑>|<家目錄底下的絕對路徑>
-EDITOR_SETTINGS=(
+#
+# Ghostty 在 macOS 會同時讀 ~/.config/ghostty/ 和 Application Support 底下的設定，
+# 後者優先。連 Application Support 那份，免得兩邊各有一份、改 repo 卻被蓋掉。
+APP_SETTINGS=(
 	"vscode/profiles/node/settings.json|$HOME/Library/Application Support/Code/User/settings.json"
 	"antigravity/settings.json|$HOME/Library/Application Support/Antigravity IDE/User/settings.json"
 	"zed/settings.json|$HOME/.config/zed/settings.json"
+	"ghostty/config.ghostty|$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 )
 
 # 這些目錄要等 app 第一次啟動才會建，先建起來讓 app 啟動時就讀得到設定
-link_editor_settings() {
+link_app_settings() {
 	local entry src dst
-	for entry in "${EDITOR_SETTINGS[@]}"; do
+	for entry in "${APP_SETTINGS[@]}"; do
 		src="$DOTFILES/${entry%%|*}"
 		dst="${entry#*|}"
 
@@ -71,5 +75,5 @@ link_editor_settings() {
 log_start "symlink"
 link_home_files
 link_config_files
-link_editor_settings
+link_app_settings
 log_end "symlink"
