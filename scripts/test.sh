@@ -15,6 +15,14 @@ set -uo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REAL_HOME="$HOME"
 
+# 真 HOME 的 .zshrc 現況：連結目標 + 內容 checksum。測試前後各取一次來比對。
+# 已經裝過這個 repo 的機器上它本來就會連過來，所以不能用「有沒有連到 repo」判斷。
+real_zshrc_state() {
+	readlink "${REAL_HOME}/.zshrc" 2>/dev/null
+	cksum < "${REAL_HOME}/.zshrc" 2>/dev/null
+}
+REAL_ZSHRC_BEFORE="$(real_zshrc_state)"
+
 PASS=0
 FAIL=0
 
@@ -406,8 +414,7 @@ check "真 HOME 的 VS Code profile settings 沒被覆蓋" bash -c '
 		[ -f "${d}settings.json" ] || continue
 		! diff -q "${d}settings.json" "'"${DOTFILES}"'/vscode/profiles/node/settings.json" >/dev/null
 	done'
-check "真 HOME 的 .zshrc 不是指向這個 repo" bash -c '
-	test "$(readlink "'"${REAL_HOME}"'/.zshrc" 2>/dev/null)" != "'"${DOTFILES}"'/links/.zshrc.symlink"'
+check "真 HOME 的 .zshrc 沒被動到" test "$(real_zshrc_state)" = "${REAL_ZSHRC_BEFORE}"
 
 # ------------------------------------------------------------------ 總結 --
 
