@@ -17,11 +17,11 @@ curl -fsSL https://github.com/Subaruuuu/dotfiles/archive/refs/heads/master.tar.g
 ~/dotfiles/install.sh
 ```
 
-裝完開一個新的 terminal，再設定 git 身分（刻意不放進 repo）：
+裝完開一個新的 terminal，再設定 git 身分（刻意不放進 repo；不要用 `--global`，會寫進 repo 裡的 `.gitconfig`）：
 
 ```sh
-git config --global user.name  "Your Name"
-git config --global user.email "you@example.com"
+git config --file ~/.config/git/config user.name  "Your Name"
+git config --file ~/.config/git/config user.email "you@example.com"
 ```
 
 <details>

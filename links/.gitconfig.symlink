@@ -1,7 +1,7 @@
 # ~/.gitconfig — managed by dotfiles
-# user.name / user.email 刻意不放進 repo，請在新機器上自行設定：
-#   git config --global user.name  "Your Name"
-#   git config --global user.email "you@example.com"
+# user.name / user.email 刻意不放進 repo，請在新機器上自行設定（不要用 --global，會寫進這個檔案）：
+#   git config --file ~/.config/git/config user.name  "Your Name"
+#   git config --file ~/.config/git/config user.email "you@example.com"
 
 [core]
 	pager = cat

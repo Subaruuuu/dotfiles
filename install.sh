@@ -34,9 +34,9 @@ main() {
 
 	echo ""
 	echo "全部完成，開一個新的 terminal 讓設定生效。"
-	echo "記得補上 git 身分："
-	echo "  git config --global user.name  \"Your Name\""
-	echo "  git config --global user.email \"you@example.com\""
+	echo "記得補上 git 身分（不要用 --global，會寫進 repo 裡的 .gitconfig）："
+	echo "  git config --file ~/.config/git/config user.name  \"Your Name\""
+	echo "  git config --file ~/.config/git/config user.email \"you@example.com\""
 }
 
 main "$@"
